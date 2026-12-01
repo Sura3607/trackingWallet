@@ -1,0 +1,14 @@
+.git
+.env
+**/.env
+node_modules
+dist
+package
+data
+storage
+log
+*.exe
+*.zip
+.codex
+.idea
+.vscode

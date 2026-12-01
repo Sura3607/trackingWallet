@@ -153,8 +153,7 @@ dist/
 .planning
 
 # Binary and build files
-ezbookkeeping
-!**/ezbookkeeping/
+/trackingWallet
 /package/
 
 # Environment variable files

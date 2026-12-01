@@ -66,29 +66,25 @@ For a full list of features, visit the [Full Feature List](https://ezbookkeeping
 [![ezBookkeeping](https://raw.githubusercontent.com/wiki/mayswind/ezbookkeeping/img/mobile/en.png)](https://raw.githubusercontent.com/wiki/mayswind/ezbookkeeping/img/mobile/en.png)
 
 ## Installation
-### Run with Docker
-Visit [Docker Hub](https://hub.docker.com/r/mayswind/ezbookkeeping) to see all images and tags.
+### Run trackingWallet with Docker
 
-**Latest Release:**
+From the repository root on Windows with the `docker-host` WSL distribution:
 
-    $ docker run -p8080:8080 mayswind/ezbookkeeping
+    .\wallet-docker.ps1 build
+    .\wallet-docker.ps1 start
 
-**Latest Daily Build:**
-
-    $ docker run -p8080:8080 mayswind/ezbookkeeping:latest-snapshot
-
-For production use of ezBookkeeping, you need to mount a persistent volume when starting the container to prevent data loss. For more information, see [documentation](https://ezbookkeeping.mayswind.net/installation/installation-docker).
+Open http://localhost:8080. Run `.\wallet-docker.ps1 stop` to stop the app. Compose mounts the existing named volumes under `/trackingWallet`.
 
 ### Install from Binary
-Download the latest release: [https://github.com/mayswind/ezbookkeeping/releases](https://github.com/mayswind/ezbookkeeping/releases)
+Build a package from this repository, then run the included binary:
 
 **Linux / macOS / FreeBSD**
 
-    $ ./ezbookkeeping server run
+    $ ./trackingWallet server run
 
 **Windows**
 
-    > .\ezbookkeeping.exe server run
+    > .\trackingWallet.exe server run
 
 By default, ezBookkeeping listens on port 8080. You can then visit `http://{YOUR_HOST_ADDRESS}:8080/` .
 
@@ -97,19 +93,19 @@ Make sure you have [Golang](https://golang.org/), [GCC](https://gcc.gnu.org/), [
 
 **Linux / macOS / FreeBSD**
 
-    $ ./build.sh package -o ezbookkeeping.tar.gz
+    $ ./build.sh package -o trackingWallet.tar.gz
 
-All the files will be packaged in `ezbookkeeping.tar.gz`.
+All the files will be packaged in `trackingWallet.tar.gz`.
 
 **Windows**
 
-    > .\build.bat package -o ezbookkeeping.zip
+    > .\build.bat package -o trackingWallet.zip
 
 or
 
-    PS > .\build.ps1 package -Output ezbookkeeping.zip
+    PS > .\build.ps1 package -Output trackingWallet.zip
 
-All the files will be packaged in `ezbookkeeping.zip`.
+All the files will be packaged in `trackingWallet.zip`.
 
 You can also build a Docker image. Make sure you have [Docker](https://www.docker.com/) installed, then follow these steps:
 

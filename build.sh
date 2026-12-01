@@ -130,7 +130,7 @@ check_type_dependencies() {
 
 set_build_parameters() {
     VERSION="$(grep '"version": ' package.json | awk -F ':' '{print $2}' | tr -d ' ' | tr -d ',' | tr -d '"')"
-    COMMIT_HASH="$(git rev-parse --short=7 HEAD)"
+    COMMIT_HASH="${COMMIT_HASH:-$(git rev-parse --short=7 HEAD 2>/dev/null || echo local)}"
 
     if [ -z "$BUILD_UNIXTIME" ]; then
         BUILD_UNIXTIME="$(date '+%s')"
@@ -187,8 +187,8 @@ build_backend() {
 
     echo "Building backend binary file ($RELEASE_TYPE)..."
 
-    CGO_ENABLED=1 go build -a -v -trimpath -ldflags "-w -s $ld_static_link_flags $backend_build_extra_arguments" -o ezbookkeeping ezbookkeeping.go
-    chmod +x ezbookkeeping
+    CGO_ENABLED=1 go build -a -v -trimpath -ldflags "-w -s $ld_static_link_flags $backend_build_extra_arguments" -o trackingWallet trackingWallet.go
+    chmod +x trackingWallet
 }
 
 build_frontend() {
@@ -232,7 +232,7 @@ build_package() {
         package_file_name="$package_file_name-$BUILD_DATE"
     fi
 
-    package_file_name="ezbookkeeping-$package_file_name-$(arch).tar.gz"
+    package_file_name="trackingWallet-$package_file_name-$(arch).tar.gz"
 
     if [ -n "$PACKAGE_FILENAME" ]; then
         package_file_name="$PACKAGE_FILENAME"
@@ -248,7 +248,7 @@ build_package() {
     mkdir package/data
     mkdir package/storage
     mkdir package/log
-    cp ezbookkeeping package/
+    cp trackingWallet package/
     cp -R dist package/public
     cp -R conf package/conf
     cp -R templates package/templates
@@ -266,7 +266,7 @@ build_docker() {
         docker_tag="SNAPSHOT-$BUILD_DATE";
     fi
 
-    docker_tag="ezbookkeeping:$docker_tag"
+    docker_tag="trackingwallet:$docker_tag"
 
     if [ -n "$DOCKER_TAG" ]; then
         docker_tag="$DOCKER_TAG"

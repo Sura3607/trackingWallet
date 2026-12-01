@@ -1,0 +1,24 @@
+name: trackingwallet
+services:
+  app:
+    image: trackingwallet:local
+    build:
+      context: .
+      args:
+        COMMIT_HASH: ${COMMIT_HASH:-local}
+        BUILD_PIPELINE: "1"
+        CHECK_3RD_API: ${CHECK_3RD_API:-0}
+        BUILD_NODE_OPTIONS: "--max-old-space-size=4096"
+    restart: "no"
+    environment:
+      EBK_SERVER_ROOT_URL: http://localhost:${WALLET_PORT:-8080}/
+    ports:
+      - "127.0.0.1:${WALLET_PORT:-8080}:8080"
+    volumes:
+      - data:/trackingWallet/data
+      - storage:/trackingWallet/storage
+      - logs:/trackingWallet/log
+volumes:
+  data:
+  storage:
+  logs:

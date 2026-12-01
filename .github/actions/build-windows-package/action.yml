@@ -32,19 +32,19 @@ runs:
     - name: Package windows-x64 package
       shell: pwsh
       run: |
-        New-Item -ItemType Directory -Path "ezbookkeeping"
-        New-Item -ItemType Directory -Path "ezbookkeeping\data"
-        New-Item -ItemType Directory -Path "ezbookkeeping\storage"
-        New-Item -ItemType Directory -Path "ezbookkeeping\log"
-        Copy-Item ${{ runner.temp }}\backend\ezbookkeeping.exe -Destination ezbookkeeping\
-        Copy-Item -Recurse -Force package\public -Destination ezbookkeeping\public
-        Copy-Item -Recurse -Force conf -Destination ezbookkeeping\conf
-        Copy-Item -Recurse -Force templates -Destination ezbookkeeping\templates
-        Copy-Item .\LICENSE -Destination ezbookkeeping\
-        Push-Location ezbookkeeping
+        New-Item -ItemType Directory -Path "trackingWallet"
+        New-Item -ItemType Directory -Path "trackingWallet\data"
+        New-Item -ItemType Directory -Path "trackingWallet\storage"
+        New-Item -ItemType Directory -Path "trackingWallet\log"
+        Copy-Item ${{ runner.temp }}\backend\trackingWallet.exe -Destination trackingWallet\
+        Copy-Item -Recurse -Force package\public -Destination trackingWallet\public
+        Copy-Item -Recurse -Force conf -Destination trackingWallet\conf
+        Copy-Item -Recurse -Force templates -Destination trackingWallet\templates
+        Copy-Item .\LICENSE -Destination trackingWallet\
+        Push-Location trackingWallet
         7z a -r -tzip -mx9 ..\${{ inputs.package-file-name-prefix }}-windows-x64.zip *
         Pop-Location
-        Remove-Item -Recurse -Force ezbookkeeping
+        Remove-Item -Recurse -Force trackingWallet
 
     - name: Upload windows artifact
       uses: actions/upload-artifact@v7

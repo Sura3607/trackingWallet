@@ -35,20 +35,20 @@ runs:
     - name: Package FreeBSD-${{ inputs.architecture }} package
       shell: bash
       run: |
-        mkdir -p ezbookkeeping
-        mkdir -p ezbookkeeping/data
-        mkdir -p ezbookkeeping/storage
-        mkdir -p ezbookkeeping/log
-        cp ${{ runner.temp }}/backend/ezbookkeeping ezbookkeeping/
-        cp -R package/public ezbookkeeping/public
-        cp -R conf ezbookkeeping/conf
-        cp -R templates ezbookkeeping/templates
-        cp LICENSE ezbookkeeping/
-        cd ezbookkeeping
-        chmod +x ezbookkeeping
+        mkdir -p trackingWallet
+        mkdir -p trackingWallet/data
+        mkdir -p trackingWallet/storage
+        mkdir -p trackingWallet/log
+        cp ${{ runner.temp }}/backend/trackingWallet trackingWallet/
+        cp -R package/public trackingWallet/public
+        cp -R conf trackingWallet/conf
+        cp -R templates trackingWallet/templates
+        cp LICENSE trackingWallet/
+        cd trackingWallet
+        chmod +x trackingWallet
         tar -czf ${{ runner.temp }}/${{ inputs.package-file-name-prefix }}-freebsd-${{ inputs.architecture }}.tar.gz *
         cd ..
-        rm -rf ezbookkeeping
+        rm -rf trackingWallet
 
     - name: Upload FreeBSD-${{ inputs.architecture }} artifact
       uses: actions/upload-artifact@v7

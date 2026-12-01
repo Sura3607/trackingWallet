@@ -20,7 +20,7 @@ const (
 	ebkWorkDirEnvName                  = "EBK_WORK_DIR"
 	ebkConfigItemValueEnvNamePrefix    = "EBK"
 	ebkConfigItemFilePathEnvNamePrefix = "EBKCFP"
-	defaultConfigPath                  = "/conf/ezbookkeeping.ini"
+	defaultConfigPath                  = "/conf/trackingWallet.ini"
 	defaultRootUrl                     = "%(protocol)s://%(domain)s:%(http_port)s/"
 	defaultStaticRootPath              = "public"
 )

@@ -1,9 +1,9 @@
 ---
-name: ezbookkeeping
+name: trackingwallet
 description: Use ezBookkeeping API Tools script to record new transactions, query transactions, retrieve account information, retrieve categories, retrieve tags, and retrieve exchange rate data in the self hosted personal finance application ezBookkeeping.
 ---
 
-# ezBookkeeping API Tools
+# trackingWallet API Tools
 
 ## Usage
 

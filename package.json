@@ -16,7 +16,9 @@
     "build": "cross-env NODE_ENV=production vite build",
     "serve:dist": "vite preview",
     "lint": "vue-tsc --noEmit && eslint . --fix",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:backend": "go test ./...",
+    "test:all": "npm run test:backend && npm test"
   },
   "dependencies": {
     "@mdi/js": "7.4.47",
