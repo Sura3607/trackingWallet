@@ -18,4 +18,15 @@ $revision = git -C $PSScriptRoot rev-parse --short HEAD
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $composeArgs = $commands[$Action]
 & wsl.exe -d docker-host --cd $PSScriptRoot -- env "COMMIT_HASH=$revision" "WALLET_PORT=$Port" docker compose -f compose.yaml @composeArgs
-exit $LASTEXITCODE
+if ($LASTEXITCODE -ne 0 -or $Action -ne 'start') { exit $LASTEXITCODE }
+
+# Keep a WSL client connected while the app runs. docker wait exits on stop.
+$containerId = wsl.exe -d docker-host --cd $PSScriptRoot -- docker compose -f compose.yaml ps -q app
+if ($LASTEXITCODE -ne 0 -or $containerId -notmatch '^[0-9a-f]{12,64}$') {
+    throw 'Could not identify the running trackingWallet container.'
+}
+$waiter = Get-CimInstance Win32_Process -Filter "Name = 'wsl.exe'" |
+    Where-Object { $_.CommandLine -like "*docker wait $containerId" }
+if (!$waiter) {
+    Start-Process wsl.exe -ArgumentList '-d', 'docker-host', '--', 'docker', 'wait', $containerId -WindowStyle Hidden
+}
