@@ -91,7 +91,7 @@ runs:
           *.args.BUILD_PIPELINE=1
           *.args.BUILD_UNIXTIME=${{ inputs.build-unix-time }}
           *.args.BUILD_DATE=${{ inputs.build-date }}
-          *.args.BUILD_NODE_OPTIONS=${{ inputs.build-node-options }}
+          *.args.BUILD_NODE_OPTIONS=${{ inputs.build-node-options || '--max-old-space-size=4096' }}
           *.args.CHECK_3RD_API=${{ inputs.check-3rd-api }}
           *.args.SKIP_TESTS=${{ inputs.skip-tests }}
           *.output=type=image,push-by-digest=true,name-canonical=true,push=${{ inputs.docker-push }}
