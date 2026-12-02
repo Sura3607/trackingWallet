@@ -1,71 +1,77 @@
-# Hướng dẫn làm việc với trackingWallet
+# Working on trackingWallet
 
-## Tổng quan
+## Overview
 
-trackingWallet dùng mã nguồn ezBookkeeping để xây dựng ứng dụng quản lý tài chính cá nhân tự triển khai. Người dùng có thể ghi thu chi, chuyển khoản, quản lý nhiều tài khoản và xem báo cáo. Backend Go cung cấp API và hỗ trợ SQLite, MySQL, PostgreSQL. Frontend dùng Vue 3, TypeScript và Vite, có giao diện desktop và mobile riêng.
+trackingWallet builds on ezBookkeeping to provide a self-hosted personal finance application. Users can record income and expenses, transfer money between accounts, manage multiple accounts, and view reports. The Go backend provides the API and supports SQLite, MySQL, and PostgreSQL. The Vue 3 and TypeScript frontend uses Vite and has separate desktop and mobile interfaces.
 
-Chạy các lệnh dưới đây từ thư mục chứa `go.mod` và `package.json`. Đây là gốc repo. `origin` trỏ tới trackingWallet, `upstream` trỏ tới ezBookkeeping. Module Go hiện dùng đường dẫn `github.com/mayswind/ezbookkeeping`, kể cả khi checkout vào thư mục mang tên khác.
+Run the commands in this guide from the repository root, which contains `go.mod` and `package.json`. The `origin` remote points to trackingWallet and `upstream` points to ezBookkeeping. The Go module path is `github.com/mayswind/ezbookkeeping` regardless of the checkout directory name.
 
-## Cấu trúc thư mục
+When using Codex, follow the [codex-implement skill](.agents/skills/codex-implement/SKILL.md) for feature implementation or when invoked as `$codex-implement`.
 
-| Đường dẫn | Vai trò |
+## Reusing scripts across sessions
+
+Check the repository for an existing command or script before writing one. When a script is useful across sessions, save it in version control. Put a short command or snippet under the relevant heading in this guide or in existing task documentation. Save longer or multi-step scripts as runnable files alongside related tooling and link to them from the relevant documentation. Record how to run them, where to run them from, and any required tools or inputs. Use parameters or environment variables for machine-specific settings and credentials.
+
+## Repository layout
+
+| Path | Purpose |
 | --- | --- |
-| `trackingWallet.go`, `cmd/` | Điểm vào CLI, khởi tạo ứng dụng, đăng ký lệnh và route của web server. |
-| `pkg/api/`, `pkg/services/` | Handler HTTP và nghiệp vụ phía backend. |
-| `pkg/models/`, `pkg/datastore/` | Mô hình dữ liệu và truy cập cơ sở dữ liệu. |
-| `src/views/`, `src/components/` | Màn hình và component Vue. Các thư mục `desktop/` và `mobile/` chứa giao diện tương ứng. |
-| `src/stores/`, `src/models/`, `src/router/` | Trạng thái ứng dụng, mô hình phía client và điều hướng. |
-| `src/locales/`, `src/styles/` | Bản dịch và kiểu hiển thị. |
-| `conf/trackingWallet.ini`, `templates/`, `public/` | Cấu hình mặc định, template phía server và tài nguyên tĩnh. |
-| `testdata/` | Dữ liệu mẫu dùng trong test, gồm nhiều định dạng giao dịch nhập từ file. |
-| `skills/trackingWallet/` | Hướng dẫn và script thao tác với API của ứng dụng. |
-| `docker/`, `Dockerfile`, `.github/workflows/` | Đóng gói container và các workflow CI. |
+| `trackingWallet.go`, `cmd/` | CLI entry point, application initialization, command registration, and web server routes. |
+| `pkg/api/`, `pkg/services/` | HTTP handlers and backend business logic. |
+| `pkg/models/`, `pkg/datastore/` | Data models and database access. |
+| `src/views/`, `src/components/` | Vue screens and components. The `desktop/` and `mobile/` directories contain the corresponding interfaces. |
+| `src/stores/`, `src/models/`, `src/router/` | Client-side state, models, and routing. |
+| `src/locales/`, `src/styles/` | Translations and styles. |
+| `conf/trackingWallet.ini`, `templates/`, `public/` | Default configuration, server-side templates, and static assets. |
+| `testdata/` | Test fixtures, including transaction imports in several file formats. |
+| `skills/trackingWallet/` | Instructions and scripts for working with the application API. |
+| `docker/`, `Dockerfile`, `.github/workflows/` | Container packaging and CI workflows. |
 
-Khi sửa một tính năng dùng chung, kiểm tra cả hai giao diện trong `src/views/`. Nếu thay đổi dữ liệu gửi qua API, đối chiếu handler Go với model và store phía client. Sửa giao diện trong `src/` rồi build lại để tạo `dist/`.
+When changing a shared feature, check both interfaces in `src/views/`. If API payloads change, verify that the Go handlers and the client-side models and stores agree. Make interface changes in `src/` and rebuild to generate `dist/`.
 
-## Build trên Windows
+## Building on Windows
 
-Cần Git. Backend cần Go theo phiên bản trong `go.mod` và GCC trên PATH để build với CGO. Frontend cần Node.js và npm. Đóng gói ZIP cần thêm lệnh `7z`. Các lệnh sau là những lựa chọn độc lập.
+Install Git. The backend requires the Go version specified in `go.mod` and GCC on `PATH` for CGO. The frontend requires Node.js and npm. ZIP packaging also requires `7z`. Each command below can run independently.
 
-| Mục đích | Lệnh PowerShell | Kết quả |
+| Task | PowerShell command | Output |
 | --- | --- | --- |
-| Build backend | `.\build.ps1 backend` | `trackingWallet.exe` |
-| Build frontend | `.\build.ps1 frontend` | `dist/` |
-| Build cả ứng dụng và đóng gói | `.\build.ps1 package -Output trackingWallet.zip` | `trackingWallet.zip` |
+| Build the backend | `.\build.ps1 backend` | `trackingWallet.exe` |
+| Build the frontend | `.\build.ps1 frontend` | `dist/` |
+| Build and package the application | `.\build.ps1 package -Output trackingWallet.zip` | `trackingWallet.zip` |
 
-Script build mặc định chạy lint và test. Bước lint frontend dùng ESLint với `--fix` nên có thể sửa file nguồn. Bước đóng gói tạo lại thư mục tạm `package/`. Xem thêm tùy chọn bằng `.\build.ps1 -Help`. Trên Linux/macOS, dùng `./build.sh package -o trackingWallet.tar.gz`.
+The build script runs lint and tests by default. Frontend lint runs ESLint with `--fix`, which can modify source files. Packaging recreates the temporary `package/` directory. Run `.\build.ps1 -Help` for more options. On Linux or macOS, use `./build.sh package -o trackingWallet.tar.gz`.
 
-## Chạy khi phát triển
+## Running in development
 
-1. Build backend bằng `.\build.ps1 backend`. Lần đầu, tạo các thư mục runtime bằng `New-Item -ItemType Directory -Force data, storage, log`. Chạy `.\trackingWallet.exe server run` tại root. Backend mặc định lắng nghe ở cổng 8080.
-2. Mở terminal thứ hai tại root. Lần đầu hoặc sau khi đổi lockfile, chạy `npm ci`. Chạy `npm run serve` để khởi động Vite.
-3. Mở `http://localhost:8081`. Vite tự cập nhật giao diện khi sửa mã và chuyển tiếp các request API tới backend ở cổng 8080 theo `vite.config.ts`.
+1. Build the backend with `.\build.ps1 backend`. On the first run, create the runtime directories with `New-Item -ItemType Directory -Force data, storage, log`. Run `.\trackingWallet.exe server run` from the repository root. The backend listens on port 8080 by default.
+2. Open a second terminal at the repository root. Run `npm ci` before the first run and whenever the lockfile changes. Run `npm run serve` to start Vite.
+3. Open `http://localhost:8081`. Vite updates the interface as you edit source files and proxies API requests to the backend on port 8080 as configured in `vite.config.ts`.
 
-Để chạy bản đóng gói, giải nén ZIP và chạy `.\trackingWallet.exe server run` trong thư mục vừa giải nén. Mở `http://localhost:8080`.
+To run the packaged application, extract the ZIP and run `.\trackingWallet.exe server run` from the extracted directory. Open `http://localhost:8080`.
 
-## Docker cục bộ trên WSL
+## Local Docker on WSL
 
-Từ PowerShell, dùng `wallet-docker.ps1` để điều khiển Docker Compose trong distro `docker-host`. App chỉ lắng nghe trên loopback. Chính sách `restart: "no"` yêu cầu bật app thủ công sau khi Docker hoặc máy khởi động lại.
+From PowerShell, use `wallet-docker.ps1` to control Docker Compose in the `docker-host` distribution. The app listens on loopback. With `restart: "no"`, start the app manually after Docker or the host restarts.
 
-Trong container, chương trình chạy tại `/trackingWallet/trackingWallet`. Compose gắn các volume `trackingwallet_data`, `trackingwallet_storage` và `trackingwallet_logs` lần lượt vào `/trackingWallet/data`, `/trackingWallet/storage` và `/trackingWallet/log`.
+In the container, the executable runs at `/trackingWallet/trackingWallet`. Compose mounts `trackingwallet_data`, `trackingwallet_storage`, and `trackingwallet_logs` at `/trackingWallet/data`, `/trackingWallet/storage`, and `/trackingWallet/log`, respectively.
 
-| Lệnh | Tác dụng |
+| Command | Effect |
 | --- | --- |
-| `.\wallet-docker.ps1 build` | Build image từ mã nguồn hiện tại. |
-| `.\wallet-docker.ps1 start` | Bật image đã build tại `http://localhost:8080`. Dùng `-Port 18080` nếu cổng đang bận. |
-| `.\wallet-docker.ps1 status` hoặc `.\wallet-docker.ps1 logs` | Xem trạng thái hoặc 100 dòng log gần nhất. |
-| `.\wallet-docker.ps1 stop` | Tắt app. |
-| `.\wallet-docker.ps1 remove` | Xóa container, mạng Compose và image của project. Các volume dữ liệu, tệp đính kèm và log được giữ cho lần bật sau. |
+| `.\wallet-docker.ps1 build` | Build the image from the current source. |
+| `.\wallet-docker.ps1 start` | Start the built image at `http://localhost:8080`. Use `-Port 18080` if port 8080 is in use. |
+| `.\wallet-docker.ps1 status` or `.\wallet-docker.ps1 logs` | Show the status or the last 100 log lines. |
+| `.\wallet-docker.ps1 stop` | Stop the app. |
+| `.\wallet-docker.ps1 remove` | Remove the container, Compose network, and project image. Data, attachments, and log volumes persist for the next run. |
 
-Sau khi sửa mã nguồn hoặc chạy `remove`, chạy lại `build` rồi `start`. Build Docker dùng chế độ CI của repo, mặc định bỏ qua các lời gọi API tỷ giá trực tiếp. Để thử cả các nhà cung cấp bên ngoài, chạy `go test -count=1 ./pkg/exchangerates` trên Windows.
+After changing source files or running `remove`, run `build` followed by `start`. The Docker build uses the repository's CI mode, which skips live exchange-rate API calls by default. To test the external providers too, run `go test -count=1 ./pkg/exchangerates` on Windows.
 
-## Chạy test
+## Running tests
 
-| Phạm vi | Lệnh từ root |
+| Scope | Command from the repository root |
 | --- | --- |
-| Toàn bộ backend và frontend | `npm run test:all` |
-| Backend | `go test ./...` hoặc `npm run test:backend` |
-| Một package Go | `go test ./pkg/services` |
+| Backend and frontend | `npm run test:all` |
+| Backend | `go test ./...` or `npm run test:backend` |
+| One Go package | `go test ./pkg/services` |
 | Frontend | `npm test` |
 
-Chạy `npm ci` trước lần test frontend đầu tiên. `test:all` chạy bộ test Go trước, rồi chạy Vitest nếu backend thành công. Để giới hạn Vitest vào một file, dùng `npm test -- <đường-dẫn-file-test>`. Để kiểm tra kiểu TypeScript riêng, chạy `npx vue-tsc --noEmit`.
+Run `npm ci` before the first frontend test run. The `test:all` script runs the Go suite first and runs Vitest if the Go suite passes. To run Vitest against a single file, use `npm test -- <path-to-test-file>`. To check TypeScript types separately, run `npx vue-tsc --noEmit`.
