@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { OverviewWidgetType, OverviewWidgetDataRequirement } from '@/core/overview_layout.ts';
+import { OverviewWidgetType, OverviewWidgetDataRequirement, AddTransactionButtonDefaultAction } from '@/core/overview_layout.ts';
 import { DateRange } from '@/core/datetime.ts';
 
 import {
@@ -9,10 +9,16 @@ import {
     MOBILE_OVERVIEW_WIDGET_DEFINITIONS,
     DEFAULT_MOBILE_OVERVIEW_LAYOUT
 } from '@/consts/overview_layout.ts';
+import {
+    DEFAULT_MOBILE_OVERVIEW_WIDGET_LIGHT_BACKGROUND_COLOR,
+    DEFAULT_MOBILE_OVERVIEW_WIDGET_DARK_BACKGROUND_COLOR,
+    DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR
+} from '@/consts/color.ts';
 
 import {
     getOverviewDataRequirements,
     getOverviewTransactionOverviewMonths,
+    getOverviewRecentTransactionsQueries,
     getOverviewAssetTrendMonths,
     getOverviewCalendarHeatmapMonths,
     getOverviewTransactionCategoryStatisticDateTypes,
@@ -195,10 +201,11 @@ describe('desktop overview layout', () => {
 
 describe('mobile overview layout', () => {
     test('keeps the single-column order and ignores duplicate widgets', () => {
+        const existingColors = { lightBackgroundColor: 'edddcd', darkBackgroundColor: '7f5e4b' };
         const layout = normalizeMobileOverviewLayout({
             widgets: [
                 { id: 'period', type: OverviewWidgetType.PeriodIncomeExpense, settings: { invalid: true } },
-                { id: 'asset-summary', type: OverviewWidgetType.AssetSummary },
+                { id: 'asset-summary', type: OverviewWidgetType.AssetSummary, settings: existingColors },
                 { id: 'accounts', type: OverviewWidgetType.AccountBalanceList },
                 { id: 'month', type: OverviewWidgetType.CurrentMonthOverview },
                 { id: 'period', type: OverviewWidgetType.CurrentMonthOverview }
@@ -214,7 +221,7 @@ describe('mobile overview layout', () => {
             {
                 id: 'asset-summary',
                 type: OverviewWidgetType.AssetSummary,
-                settings: { height: 3, lightBackgroundColor: 'edddcd', darkBackgroundColor: '7f5e4b' }
+                settings: { height: 3, ...existingColors }
             },
             {
                 id: 'accounts',
@@ -224,7 +231,11 @@ describe('mobile overview layout', () => {
             {
                 id: 'month',
                 type: OverviewWidgetType.CurrentMonthOverview,
-                settings: { height: 3, lightBackgroundColor: 'edddcd', darkBackgroundColor: '7f5e4b' }
+                settings: {
+                    height: 3,
+                    lightBackgroundColor: DEFAULT_MOBILE_OVERVIEW_WIDGET_LIGHT_BACKGROUND_COLOR,
+                    darkBackgroundColor: DEFAULT_MOBILE_OVERVIEW_WIDGET_DARK_BACKGROUND_COLOR
+                }
             }
         ]);
     });
@@ -240,7 +251,11 @@ describe('mobile overview layout', () => {
         });
 
         expect(layout.widgets[0]?.settings).toEqual({ height: 1, lightBackgroundColor: '112233', darkBackgroundColor: 'abcdef' });
-        expect(layout.widgets[1]?.settings).toEqual({ height: 3, lightBackgroundColor: 'edddcd', darkBackgroundColor: '7f5e4b' });
+        expect(layout.widgets[1]?.settings).toEqual({
+            height: 3,
+            lightBackgroundColor: DEFAULT_MOBILE_OVERVIEW_WIDGET_LIGHT_BACKGROUND_COLOR,
+            darkBackgroundColor: DEFAULT_MOBILE_OVERVIEW_WIDGET_DARK_BACKGROUND_COLOR
+        });
         expect(layout.widgets[2]?.settings).toEqual({ dateRanges: [DateRange.ThisYear.type, DateRange.Today.type] });
         expect(layout.widgets[3]?.settings).toEqual({ dateRanges: [DateRange.Today.type, DateRange.ThisWeek.type, DateRange.ThisMonth.type, DateRange.ThisYear.type] });
     });
@@ -250,7 +265,43 @@ describe('mobile overview layout', () => {
         const layout = parseMobileOverviewLayout(json);
 
         expect(serializeMobileOverviewLayout(layout)).toBe(serializeMobileOverviewLayout(DEFAULT_MOBILE_OVERVIEW_LAYOUT));
-        expect(getOverviewDataRequirements(layout, MOBILE_OVERVIEW_WIDGET_DEFINITIONS)).toEqual({[OverviewWidgetDataRequirement.TransactionOverview]: true});
+        expect(getOverviewDataRequirements(layout, MOBILE_OVERVIEW_WIDGET_DEFINITIONS)).toEqual({
+            [OverviewWidgetDataRequirement.TransactionOverview]: true,
+            [OverviewWidgetDataRequirement.RecentTransactions]: true
+        });
+    });
+
+    test('defaults to a month summary, add button and five unfiltered recent transactions in order', () => {
+        const layout = parseMobileOverviewLayout(serializeMobileOverviewLayout(parseMobileOverviewLayout('')));
+
+        expect(layout.widgets).toEqual([
+            {
+                id: 'default-current-month-overview',
+                type: OverviewWidgetType.CurrentMonthOverview,
+                settings: {
+                    height: 2,
+                    lightBackgroundColor: DEFAULT_MOBILE_OVERVIEW_WIDGET_LIGHT_BACKGROUND_COLOR,
+                    darkBackgroundColor: DEFAULT_MOBILE_OVERVIEW_WIDGET_DARK_BACKGROUND_COLOR
+                }
+            },
+            {
+                id: 'default-add-transaction-button',
+                type: OverviewWidgetType.AddTransactionButton,
+                settings: {
+                    defaultAction: AddTransactionButtonDefaultAction.AddTransaction,
+                    lightBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR,
+                    darkBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR
+                }
+            },
+            {
+                id: 'default-recent-transactions',
+                type: OverviewWidgetType.RecentTransactions,
+                settings: { showTitle: true, itemCount: 5, accountIds: [], categoryIds: [], tagFilter: '', amountFilter: '', keyword: '' }
+            }
+        ]);
+        expect(getOverviewRecentTransactionsQueries(layout)).toEqual({
+            'default-recent-transactions': { count: 5, accountIds: [], categoryIds: [], tagFilter: '', amountFilter: '', keyword: '' }
+        });
     });
 
     test('empty setting uses a cloned default layout', () => {

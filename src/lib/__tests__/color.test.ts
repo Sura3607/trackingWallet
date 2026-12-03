@@ -13,11 +13,12 @@ describe('getContrastTextColor', () => {
 });
 
 describe('getContrastIconColor', () => {
-    it('uses the original icon color for the default light background', () => {
-        expect(getContrastIconColor('edddcd')).toBe('7f5e4b');
+    it('uses a matching dark blue icon for the default light background', () => {
+        expect(getContrastIconColor('dceafb')).toBe('26496c');
     });
 
-    it('lightens a dark background with the original default opacity', () => {
+    it('lightens default and custom dark backgrounds with the same opacity', () => {
+        expect(getContrastIconColor('26496c')).toBe('ffffff99');
         expect(getContrastIconColor('7f5e4b')).toBe('ffffff99');
     });
 });

@@ -47,7 +47,7 @@ const f7params = ref<Framework7Parameters>({
     name: 'ezBookkeeping',
     theme: 'ios',
     colors: {
-        primary: '#c67e48'
+        primary: '#1766B1'
     },
     routes: routes,
     darkMode: (() => {
@@ -117,22 +117,17 @@ const hasBackdrop = ref<boolean | undefined>(undefined);
 const currentNotificationContent = computed<string | null>(() => rootStore.currentNotification);
 
 function setThemeColorMeta(darkMode: boolean | undefined): void {
-    if (hasPushPopupBackdrop.value) {
-        document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#000');
-        return;
-    }
+    const themeColorMeta = document.querySelector('meta[name=theme-color]');
 
-    if (darkMode) {
-        if (hasBackdrop.value) {
-            document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0b0b0b');
-        } else {
-            document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#121212');
-        }
+    if (hasPushPopupBackdrop.value) {
+        themeColorMeta?.setAttribute('content', '#000');
+    } else if (hasBackdrop.value) {
+        themeColorMeta?.setAttribute('content', darkMode ? '#0b0b0b' : '#949495');
     } else {
-        if (hasBackdrop.value) {
-            document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#949495');
-        } else {
-            document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#f6f6f8');
+        const pageBackground = getComputedStyle(document.documentElement).getPropertyValue('--ebk-page-background').trim();
+
+        if (pageBackground) {
+            themeColorMeta?.setAttribute('content', pageBackground);
         }
     }
 }

@@ -5,7 +5,12 @@
             <f7-nav-title :title="tt(title)"></f7-nav-title>
             <f7-nav-right :class="{ 'navbar-compact-icons': true, 'disabled': loading }" v-if="mode !== TransactionEditPageMode.View || transaction.type !== TransactionType.ModifyBalance">
                 <f7-link icon-f7="ellipsis" :aria-label="tt('More')" @click="showMoreActionSheet = true"></f7-link>
-                <f7-link icon-f7="checkmark_alt" :class="{ 'disabled': inputIsEmpty || submitting || recognizing }" :aria-label="tt('Save')" @click="save(AfterSaveAction.GoBack)" v-if="mode !== TransactionEditPageMode.View"></f7-link>
+                <f7-link :icon-f7="showNavbarSaveText ? undefined : 'checkmark_alt'"
+                         :text="showNavbarSaveText ? tt('Save') : undefined"
+                         :disabled="inputIsEmpty || submitting || recognizing"
+                         :aria-label="tt('Save')"
+                         @click="save(AfterSaveAction.GoBack)"
+                         v-if="mode !== TransactionEditPageMode.View"></f7-link>
             </f7-nav-right>
         </f7-navbar>
 
@@ -264,6 +269,18 @@
                 </date-time-selection-sheet>
             </f7-list-item>
 
+            <li v-if="isCompactExpenseAdd">
+                <button type="button" class="item-content transaction-edit-details-toggle"
+                        :aria-expanded="showOptionalDetails" @click="showOptionalDetails = !showOptionalDetails">
+                    <span class="item-inner">
+                        <span class="item-title">{{ tt('More details') }}</span>
+                        <span class="item-after">
+                            <f7-icon :f7="showOptionalDetails ? 'chevron_up' : 'chevron_down'" aria-hidden="true"></f7-icon>
+                        </span>
+                    </span>
+                </button>
+            </li>
+
             <f7-list-item
                 class="list-item-with-header-and-title"
                 link="#" no-chevron
@@ -313,7 +330,7 @@
                 class="list-item-with-header-and-title list-item-title-hide-overflow list-item-no-item-after"
                 :class="{ 'disabled': mode === TransactionEditPageMode.Edit && transaction.type === TransactionType.ModifyBalance, 'readonly': mode === TransactionEditPageMode.View }"
                 :header="tt('Transaction Timezone')"
-                v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction || (pageTypeAndMode?.type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type)"
+                v-if="(pageTypeAndMode?.type === TransactionEditPageType.Transaction || (pageTypeAndMode?.type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type)) && showCompactOptionalDetails"
                 @click="showTimezonePopup = true"
             >
                 <template #title>
@@ -343,7 +360,7 @@
                 :class="{ 'readonly': mode === TransactionEditPageMode.View && !transaction.geoLocation }"
                 :header="tt('Geographic Location')"
                 @click="showGeoLocationActionSheet = true"
-                v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction"
+                v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && showCompactOptionalDetails"
             >
                 <template #title>
                     <f7-block class="list-item-custom-title no-padding no-margin">
@@ -364,6 +381,7 @@
                 :class="{ 'readonly': mode === TransactionEditPageMode.View }"
                 :header="tt('Tags')"
                 @click="showTransactionTagSheet = true"
+                v-if="showCompactOptionalDetails"
             >
                 <transaction-tag-selection-sheet :allow-add-new-tag="true" :enable-filter="true"
                                                  v-model:show="showTransactionTagSheet"
@@ -391,7 +409,7 @@
             <f7-list-item
                 link="#" no-chevron
                 :header="tt('Pictures')"
-                v-if="showTransactionPictures || (transaction.pictures && transaction.pictures.length > 0)"
+                v-if="showCompactOptionalDetails && (showTransactionPictures || (transaction.pictures && transaction.pictures.length > 0))"
             >
                 <template #footer>
                     <f7-block class="margin-top-half no-padding no-margin" :class="{ 'readonly': submitting || uploadingPicture || removingPictureId }">
@@ -438,6 +456,7 @@
                 :placeholder="mode !== TransactionEditPageMode.View ? tt('Your transaction description (optional)') : ''"
                 v-textarea-auto-size
                 v-model:value="transaction.comment"
+                v-if="showCompactOptionalDetails"
             ></f7-list-input>
         </f7-list>
 
@@ -470,7 +489,7 @@
                 <f7-actions-button v-if="!transaction.hideAmount" @click="transaction.hideAmount = true">{{ tt('Hide Amount') }}</f7-actions-button>
             </f7-actions-group>
             <f7-actions-group v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && (mode === TransactionEditPageMode.Add || mode === TransactionEditPageMode.Edit) && isTransactionPicturesEnabled() && !showTransactionPictures">
-                <f7-actions-button @click="showTransactionPictures = true">{{ tt('Add Picture') }}</f7-actions-button>
+                <f7-actions-button @click="showPictureFields">{{ tt('Add Picture') }}</f7-actions-button>
             </f7-actions-group>
             <f7-actions-group v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && mode === TransactionEditPageMode.View && transaction.type !== TransactionType.ModifyBalance">
                 <f7-actions-button @click="duplicate(false, false)">{{ tt('Duplicate') }}</f7-actions-button>
@@ -483,14 +502,14 @@
             </f7-actions-group>
         </f7-actions>
 
-        <template #fixed v-if="quickSaveButtonStyleType === TransactionQuickSaveButtonStyle.BottomLeftFloating.type || quickSaveButtonStyleType === TransactionQuickSaveButtonStyle.BottomCenterFloating.type || quickSaveButtonStyleType === TransactionQuickSaveButtonStyle.BottomRightFloating.type">
+        <template #fixed v-if="showFloatingQuickSaveButton">
             <f7-fab id="quick-save-button" :class="{ 'disabled': inputIsEmpty || submitting || recognizing }" :position="quickSaveButtonFloatingPosition"
                     :text="tt(quickSaveButtonTitle)"
                     @click="quickSave" v-if="mode !== TransactionEditPageMode.View">
             </f7-fab>
         </template>
 
-        <f7-toolbar id="quick-save-button" class="compact-tabbar" tabbar bottom v-if="quickSaveButtonStyleType === TransactionQuickSaveButtonStyle.BottomFixed.type && mode !== TransactionEditPageMode.View">
+        <f7-toolbar id="quick-save-button" class="compact-tabbar" tabbar bottom v-if="showFixedQuickSaveButton && mode !== TransactionEditPageMode.View">
             <f7-link :class="{ 'disabled': inputIsEmpty || submitting || recognizing }" @click="quickSave">
                 <span class="tabbar-primary-link">{{ tt(quickSaveButtonTitle) }}</span>
             </f7-link>
@@ -520,7 +539,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, useTemplateRef } from 'vue';
+import { ref, computed, useTemplateRef, watch } from 'vue';
 import type { PhotoBrowser, Router } from 'framework7/types';
 
 import { useI18n } from '@/locales/helpers.ts';
@@ -692,8 +711,31 @@ const showTransactionPictures = ref<boolean>(pageTypeAndMode?.type === Transacti
     && (pageTypeAndMode?.mode === TransactionEditPageMode.Add || pageTypeAndMode?.mode === TransactionEditPageMode.Edit)
     && settingsStore.appSettings.alwaysShowTransactionPicturesInMobileTransactionEditPage);
 const showAITextRecognitionSheet = ref<boolean>(false);
+const showOptionalDetails = ref<boolean>(false);
+
+const isCompactExpenseAdd = computed<boolean>(() => pageTypeAndMode?.type === TransactionEditPageType.Transaction
+    && mode.value === TransactionEditPageMode.Add
+    && transaction.value.type === TransactionType.Expense);
+const hasTransactionOptionalDetails = computed<boolean>(() => !!transaction.value.comment?.trim()
+    || !!transaction.value.geoLocation
+    || !!transaction.value.tagIds?.length
+    || !!transaction.value.pictures?.length
+    || transaction.value.timeZone !== settingsStore.appSettings.timeZone);
+const showCompactOptionalDetails = computed<boolean>(() => !isCompactExpenseAdd.value || showOptionalDetails.value);
+
+watch([isCompactExpenseAdd, hasTransactionOptionalDetails], ([compact, hasDetails]) => {
+    if (compact && hasDetails) {
+        showOptionalDetails.value = true;
+    }
+});
 
 const quickSaveButtonStyleType = computed<number>(() => settingsStore.appSettings.quickSaveButtonStyleInMobileTransactionListPage);
+const showFloatingQuickSaveButton = computed<boolean>(() => quickSaveButtonStyleType.value === TransactionQuickSaveButtonStyle.BottomLeftFloating.type
+    || quickSaveButtonStyleType.value === TransactionQuickSaveButtonStyle.BottomCenterFloating.type
+    || quickSaveButtonStyleType.value === TransactionQuickSaveButtonStyle.BottomRightFloating.type);
+const showFixedQuickSaveButton = computed<boolean>(() => quickSaveButtonStyleType.value === TransactionQuickSaveButtonStyle.BottomFixed.type);
+const showNavbarSaveText = computed<boolean>(() => isCompactExpenseAdd.value
+    && (!(showFloatingQuickSaveButton.value || showFixedQuickSaveButton.value) || quickSaveButtonTitle.value !== TransactionQuickAddButtonActionType.SaveAndGoBack.name));
 const quickSaveButtonFloatingPosition = computed<string>(() => {
     switch (settingsStore.appSettings.quickSaveButtonStyleInMobileTransactionListPage) {
         case TransactionQuickSaveButtonStyle.BottomLeftFloating.type:
@@ -1061,8 +1103,12 @@ function init(): void {
             (transaction.value as TransactionTemplate).fillFrom(template);
         }
 
+        if (isCompactExpenseAdd.value) {
+            showOptionalDetails.value = hasTransactionOptionalDetails.value || showTransactionPictures.value;
+        }
+
         if (props.autoUploadPicture) {
-            showTransactionPictures.value = true;
+            showPictureFields();
             uploadPicture(props.autoUploadPicture);
         }
 
@@ -1125,6 +1171,9 @@ function save(afterAction: AfterSaveAction): void {
                 if (mode.value === TransactionEditPageMode.Add && (afterAction === AfterSaveAction.StayWithNewTransaction || afterAction === AfterSaveAction.StayWithCurrentTransaction)) {
                     showToast('You have added a new transaction');
                     updateTransactionModelByAfterSaveAction(afterAction, getQueryTransactionOptions());
+                    if (afterAction === AfterSaveAction.StayWithNewTransaction && isCompactExpenseAdd.value) {
+                        showOptionalDetails.value = hasTransactionOptionalDetails.value || showTransactionPictures.value;
+                    }
                     clientSessionId.value = generateRandomUUID();
                 } else {
                     if (mode.value === TransactionEditPageMode.Add) {
@@ -1227,6 +1276,11 @@ function quickSave(): void {
     save(AfterSaveAction.GoBack);
 }
 
+function showPictureFields(): void {
+    showTransactionPictures.value = true;
+    showOptionalDetails.value = true;
+}
+
 function recognizeText(text: string): void {
     if (recognizing.value || loading.value || submitting.value) {
         return;
@@ -1241,6 +1295,9 @@ function recognizeText(text: string): void {
 
     transactionsStore.recognizeTransactionText({ text }).then(response => {
         updateTransactionModelFromRecognizedResponse(response);
+        if (isCompactExpenseAdd.value && hasTransactionOptionalDetails.value) {
+            showOptionalDetails.value = true;
+        }
         closeAllDialog();
         recognizing.value = false;
     }).catch(error => {
@@ -1520,6 +1577,27 @@ init();
     flex-grow: 1;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.transaction-edit-details-toggle {
+    appearance: none;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-align: start;
+    width: 100%;
+}
+
+.transaction-edit-details-toggle:active {
+    background-color: var(--f7-list-link-pressed-bg-color);
+}
+
+.transaction-edit-details-toggle:focus-visible {
+    outline: 2px solid var(--f7-theme-color);
+    outline-offset: -2px;
 }
 
 .transaction-edit-timezone-name {

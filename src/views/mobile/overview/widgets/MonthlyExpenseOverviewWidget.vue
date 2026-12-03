@@ -29,6 +29,13 @@
                     <span>{{ transactionOverview?.thisMonth ? getDisplayIncomeAmount(transactionOverview.thisMonth) : '-' }}</span>
                 </small>
             </p>
+            <p class="no-margin">
+                <small class="home-summary-misc" v-if="loading">Net Income 0.00 USD</small>
+                <small class="home-summary-misc" v-else>
+                    <span>{{ tt('Net Income') }}</span>
+                    <span>{{ currentDisplayNetIncomeAmount || '-' }}</span>
+                </small>
+            </p>
         </f7-card-header>
     </f7-card>
 </template>
@@ -40,6 +47,7 @@ import { useI18n } from '@/locales/helpers.ts';
 import { usePeriodStatisticsWidgetBase } from '@/views/base/overview/PeriodStatisticsWidgetBase.ts';
 
 import { useEnvironmentsStore } from '@/stores/environment.ts';
+import { DateRange } from '@/core/datetime.ts';
 
 import type { ColorValue } from '@/core/color.ts';
 import {
@@ -97,6 +105,7 @@ const {
     displayDateRange,
     transactionOverview,
     getDisplayIncomeAmount,
-    getDisplayExpenseAmount
-} = usePeriodStatisticsWidgetBase({});
+    getDisplayExpenseAmount,
+    currentDisplayNetIncomeAmount
+} = usePeriodStatisticsWidgetBase({ dateType: DateRange.ThisMonth.type });
 </script>

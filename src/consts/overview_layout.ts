@@ -1240,19 +1240,29 @@ export const DEFAULT_MOBILE_OVERVIEW_LAYOUT: MobileOverviewLayout = {
             id: 'default-current-month-overview',
             type: OverviewWidgetType.CurrentMonthOverview,
             settings: {
-                height: 3
+                height: 2
             }
         },
         {
-            id: 'default-period-income-expense',
-            type: OverviewWidgetType.PeriodIncomeExpense,
+            id: 'default-add-transaction-button',
+            type: OverviewWidgetType.AddTransactionButton,
             settings: {
-                dateRanges: [
-                    DateRange.Today.type,
-                    DateRange.ThisWeek.type,
-                    DateRange.ThisMonth.type,
-                    DateRange.ThisYear.type
-                ]
+                defaultAction: AddTransactionButtonDefaultAction.AddTransaction,
+                lightBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR,
+                darkBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR
+            }
+        },
+        {
+            id: 'default-recent-transactions',
+            type: OverviewWidgetType.RecentTransactions,
+            settings: {
+                showTitle: true,
+                itemCount: 5,
+                accountIds: [],
+                categoryIds: [],
+                tagFilter: '',
+                amountFilter: '',
+                keyword: ''
             }
         }
     ]

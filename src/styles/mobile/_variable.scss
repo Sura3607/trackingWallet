@@ -19,12 +19,17 @@
     --f7-notification-title-text-transform: unset;
 
     --ebk-icon-default-color: #000;
-    --ebk-primary-color: 198, 126, 72;
+    --ebk-page-background: #f5f8fc;
+    --ebk-primary-color: 23, 102, 177;
+    --ebk-on-primary-color: #fff;
     --ebk-chevron-icon-color: rgba(0, 0, 0, 0.2);
     --ebk-transaction-tag-chip-bg-color: rgba(0, 0, 0, 0.04);
 }
 
 :root.dark {
+    --ebk-page-background: #0d1724;
+    --ebk-primary-color: 112, 184, 255;
+    --ebk-on-primary-color: #102a43;
     --f7-fab-bg-color: var(--f7-glass-bg-color);
     --f7-fab-pressed-bg-color: var(--f7-glass-bg-color);
     --f7-fab-text-color: var(--f7-theme-color);
@@ -33,6 +38,28 @@
     --ebk-icon-default-color: #fff;
     --ebk-chevron-icon-color: rgba(255, 255, 255, 0.3);
     --ebk-transaction-tag-chip-bg-color: rgba(255, 255, 255, 0.04);
+}
+
+:root.ios,
+:root.ios.dark {
+    --f7-page-bg-color: var(--ebk-page-background);
+    --f7-bars-bg-color: var(--ebk-page-background);
+}
+
+:root.ios.dark,
+.ios.dark .color-primary {
+    --f7-ios-primary: #70b8ff;
+    --f7-ios-primary-rgb: 112, 184, 255;
+    --f7-ios-primary-shade: #3989cc;
+    --f7-ios-primary-tint: #8fc8ff;
+}
+
+.ios.dark :is(.button-fill, .button-fill-ios, .button-active, .button.tab-link-active):is(:not([class*='color-']), .color-primary) {
+    --f7-button-fill-text-color: var(--ebk-on-primary-color);
+}
+
+.ios.dark .swipeout .color-primary {
+    --f7-swipeout-button-text-color: var(--ebk-on-primary-color);
 }
 
 .ios .dark,
