@@ -26,8 +26,8 @@ func (j *CronJob) doRun() {
 		localAddr, err := utils.GetLocalIPAddressesString()
 
 		if err != nil {
-			log.Warnf(c, "[cron_job.doRun] job \"%s\" cannot get local ipv4 address, because %s", j.Name, err.Error())
-			return
+			log.Warnf(c, "[cron_job.doRun] job \"%s\" cannot get local address, because %s", j.Name, err.Error())
+			localAddr = "unavailable"
 		}
 
 		currentInfo := fmt.Sprintf("ip: %s, startTime: %d", localAddr, time.Now().Unix())
